@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LifeLane – نموذج أولي تفاعلي</title>
+<meta name="claude:search" content="نموذج أولي تفاعلي لمشروع LifeLane (مسار الحياة): لوحة تحكم تحاكي إسعافًا يتحرك على خريطة ويسبقه درون يهيّئ الطريق. فيها ثلاث شاشات للإسعاف ومركز العمليات والمرور، وزر مقارنة مع النظام وبدونه. تشبه لوحات التحكم المروري ومراكز الإسعاف.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#0B1626;--pan:#14243B;--tx:#F1EEE7;--mu:#A9B7C9;--red:#E5484D;--btn:#C93A40;--amb:#F2B134;--grn:#2BB3A3;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Cairo,system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--pan)}
+.logo b{color:var(--red);font-size:22px}.logo span{color:var(--mu);margin-inline-start:8px}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav button,.btn{min-height:44px;padding:0 16px;border:0;border-radius:10px;font:600 15px Cairo,sans-serif;cursor:pointer;background:transparent;color:var(--mu)}
+nav button.on{background:var(--btn);color:#fff}
+.btn{background:var(--btn);color:#fff}.btn.alt{background:#24385A}
+main{padding:16px;max-width:1400px;margin:auto}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.seg button{min-height:44px;padding:0 14px;border:2px solid #24385A;background:transparent;color:var(--tx);font:600 15px Cairo,sans-serif;cursor:pointer}
+.seg button:first-child{border-radius:0 10px 10px 0}.seg button:last-child{border-radius:10px 0 0 10px}
+.seg button.on{background:var(--grn);border-color:var(--grn);color:#0B1626}
+.grid{display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:900px){.grid.ops{grid-template-columns:300px 1fr 280px}.grid.two{grid-template-columns:1fr 1fr}}
+.p{background:var(--pan);border-radius:16px;padding:16px}
+.m{color:var(--mu);font-size:14px}.big{font-size:40px;font-weight:800;line-height:1.1}
+.stack{display:flex;flex-direction:column;gap:12px}
+.pill{display:inline-block;border-radius:99px;padding:2px 12px;font-size:13px;font-weight:600;color:#0B1626;margin-inline-end:8px}
+.al{display:flex;align-items:center;margin:8px 0;font-size:15px}
+.prog{height:10px;border-radius:5px;background:var(--bg);margin-top:8px}.prog i{display:block;height:100%;border-radius:5px;transition:width .3s,background .3s}
+svg{width:100%;height:auto;display:block;border-radius:16px;background:#0F1D31}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--bg);border-radius:12px;padding:12px;margin-bottom:10px}
+.dir{font-size:72px;font-weight:800;color:var(--grn);line-height:1}
+.view{display:none}.view.on{display:block}
+.note{color:var(--mu);font-size:13px;margin-top:14px}
+</style>
+</head>
+<body>
+<header>
+<div class="logo"><b>LifeLane</b><span>مسار الحياة</span></div>
+<nav id="nav"><button data-v="ops" class="on">مركز العمليات</button><button data-v="amb">الإسعاف</button><button data-v="trf">المرور</button></nav>
+</header>
+<main>
+<div class="bar">
+<div class="seg" id="mode"><button data-m="on" class="on">مع النظام</button><button data-m="off">بدون النظام</button></div>
+<button class="btn" id="start">ابدأ المحاكاة</button>
+<span class="m" id="status">جاهز</span>
+</div>
+
+<section class="view on" id="ops"><div class="grid ops">
+<div class="p"><b>التنبيهات</b><div id="alerts"></div></div>
+<svg viewBox="0 0 800 560" role="img" aria-label="خريطة حية لمسار الإسعاف">
+<g stroke="#2A3D5A" stroke-width="18" fill="none"><path d="M0 140H800M0 300H800M0 460H800M150 0V560M400 0V560M700 0V560"/></g>
+<path id="r1" d="M700 470V300" stroke="#2BB3A3" stroke-width="8" fill="none"/>
+<path id="r2" d="M700 300H400" stroke="#E5484D" stroke-width="8" fill="none"/>
+<path id="r3" d="M400 300V90" stroke="#2BB3A3" stroke-width="8" fill="none"/>
+<path id="route" d="M700 470V300H400V90" fill="none" stroke="none"/>
+<rect x="380" y="280" width="40" height="40" rx="8" fill="#0B1626" stroke="#F1EEE7" stroke-width="3"/>
+<circle id="sig" cx="400" cy="300" r="9" fill="#E5484D"/>
+<rect x="372" y="60" width="56" height="56" rx="10" fill="#F1EEE7"/><path d="M400 74V102M386 88H414" stroke="#C93A40" stroke-width="8"/>
+<g id="drone" transform="translate(700 320)"><circle r="36" fill="none" stroke="#2BB3A3" stroke-width="2" stroke-dasharray="6 6" opacity=".7"/><path d="M-16-16L16 16M16-16L-16 16" stroke="#2BB3A3" stroke-width="5" stroke-linecap="round"/><g fill="#2BB3A3" opacity=".85"><ellipse cx="-20" cy="-20" rx="13" ry="4"/><ellipse cx="20" cy="-20" rx="13" ry="4"/><ellipse cx="-20" cy="20" rx="13" ry="4"/><ellipse cx="20" cy="20" rx="13" ry="4"/></g><rect x="-11" y="-9" width="22" height="18" rx="6" fill="#F1EEE7"/><circle cy="2" r="4" fill="#0B1626"/><text y="-46" text-anchor="middle" fill="#F1EEE7" font-size="18" font-weight="600" font-family="Cairo,sans-serif">الدرون</text></g>
+<circle id="amb" cx="700" cy="470" r="14" fill="#E5484D" stroke="#fff" stroke-width="4"/>
+<g fill="#F1EEE7" font-size="20" font-weight="600" font-family="Cairo,sans-serif"><text x="600" y="268">تقاطع الملك فهد</text><text x="540" y="100">المستشفى</text></g>
+</svg>
+<div class="stack">
+<div class="p"><div class="m">الوصول المتوقع للمستشفى</div><div class="big" id="eta">--:--</div><div class="m" id="dist">4.2 كم</div></div>
+<div class="p"><div class="m">جاهزية الممر</div><div class="big" id="rdy">0%</div><div class="prog"><i id="rdyb" style="width:0;background:#F2B134"></i></div></div>
+<div class="p"><div class="m">الوقت المنقضي (محاكاة)</div><div class="big" id="el">00:00</div></div>
+</div></div></section>
+
+<section class="view" id="amb"><div class="grid two">
+<div class="p stack" style="min-height:280px;justify-content:space-between"><div class="m">الاتجاه التالي</div><div class="dir" id="arrow">↑</div><div style="font-size:28px;font-weight:800" id="dtext">اضغط ابدأ المحاكاة</div></div>
+<div class="stack">
+<div class="p"><div class="m">حالة الممر</div><div class="big" id="rdy2">0%</div></div>
+<div class="p"><div class="m">إشارة التقاطع القادم</div><div class="big" id="sigt" style="font-size:30px">--</div></div>
+<div class="p"><div class="m">الوصول للمستشفى</div><div class="big" id="eta2">--:--</div></div>
+</div></div></section>
+
+<section class="view" id="trf"><div class="p"><b>نقاط الاختناق على مسار الإسعاف</b>
+<div class="row" style="margin-top:12px"><div><b>تقاطع الملك فهد</b><div class="m">يتحدث مباشرة</div></div><span class="pill" id="c1" style="background:#E5484D">ازدحام شديد</span><button class="btn" id="dispatch">إرسال رجل مرور</button></div>
+<div class="row"><div><b>يوتيرن طريق العروبة</b><div class="m">قبل التقاطع بـ500 م</div></div><span class="pill" id="c2" style="background:#F2B134">ازدحام متوسط</span><span class="m" id="d2"></span></div>
+<div class="row"><div><b>إشارة شارع التخصصي</b></div><span class="pill" style="background:#2BB3A3">سالك</span><span class="m">أولوية العبور مفعّلة</span></div></div></section>
+
+<div class="p" id="res" style="margin-top:14px;display:none"><b>نتيجة المقارنة (محاكاة)</b>
+<div class="al"><span class="pill" style="background:#2BB3A3">مع النظام</span><span id="ron">--</span></div>
+<div class="al"><span class="pill" style="background:#F2B134">بدون النظام</span><span id="roff">--</span></div>
+<div class="big" id="rsave" style="color:#2BB3A3;margin-top:6px"></div></div>
+<p class="note">نموذج تجريبي بأرقام تقريبية لتوضيح الفكرة، وليس بيانات تشغيلية حقيقية.</p>
+</main>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var route=$('route'),L=route.getTotalLength(),Z0=170,Z1=470,SCALE=30;
+var mode='on',run=false,done=false,s=0,el=0,stage=0,stT=0,disp=0,last=0,res={on:null,off:null};
+var C=['#E5484D','#F2B134','#2BB3A3'];
+function fmt(x){x=Math.max(0,Math.round(x));var m=Math.floor(x/60),r=x%60;return(m<10?'0':'')+m+':'+(r<10?'0':'')+r}
+function alert1(t,c){var d=document.createElement('div');d.className='al';var p=document.createElement('span');p.className='pill';p.style.background=c;p.textContent=c===C[0]?'عاجل':(c===C[1]?'تنبيه':'تم');var q=document.createElement('span');q.textContent=t;d.appendChild(p);d.appendChild(q);var a=$('alerts');a.insertBefore(d,a.firstChild)}
+function reset(){s=0;el=0;stage=0;disp=0;done=false;$('alerts').innerHTML='';$('status').textContent='جاهز'}
+function dirTxt(){if(done)return['✓','وصلت سيارة الإسعاف'];if(!run&&s===0)return['↑','اضغط ابدأ المحاكاة'];if(s<130)return['↑','تابع مستقيمًا'];if(s<Z0)return['←','انعطف يسارًا'];if(s<430)return['←','تابع، التقاطع أمامك'];if(s<Z1)return['↑','انعطف يمينًا'];return['↑','تابع نحو المستشفى']}
+function render(){
+var pt=route.getPointAtLength(Math.min(s,L)),amb=$('amb');amb.setAttribute('cx',pt.x);amb.setAttribute('cy',pt.y);
+var dr=$('drone');if(mode==='on'){var dp=route.getPointAtLength(Math.min(L,s+150));dr.setAttribute('transform','translate('+dp.x+','+dp.y+')');dr.style.display=''}else dr.style.display='none';
+$('r2').setAttribute('stroke',C[stage]);
+$('sig').setAttribute('fill',stage>=2||(mode==='on'&&stage>=1)?C[2]:C[0]);
+var rd=stage===0?(mode==='on'?(run?35:0):(run?15:0)):(stage===1?70:100);$('rdy').textContent=rd+'%';$('rdy2').textContent=rd+'%';var b=$('rdyb');b.style.width=rd+'%';b.style.background=C[stage];
+var eta=fmt((L-s)/60*SCALE);$('eta').textContent=eta;$('eta2').textContent=eta;$('dist').textContent=((L-s)/L*4.2).toFixed(1)+' كم';$('el').textContent=fmt(el*SCALE);
+var d=dirTxt();$('arrow').textContent=d[0];$('dtext').textContent=d[1];
+var st=stage>=2||(mode==='on'&&stage>=1)?'أخضر':'أحمر';$('sigt').textContent=run||done?(st==='أخضر'?'أخضر، مفتوح للإسعاف':'أحمر، ننتظر الأولوية'):'--';$('sigt').style.color=st==='أخضر'?C[2]:C[0];
+var c1=$('c1');c1.textContent=['ازدحام شديد','يتحسن','سالك'][stage];c1.style.background=C[stage];
+var c2=$('c2');c2.textContent=stage>=1&&mode==='on'?'سالك':'ازدحام متوسط';c2.style.background=stage>=1&&mode==='on'?C[2]:C[1];
+}
+function tick(ts){
+if(!last)last=ts;var dt=Math.min(.1,(ts-last)/1000);last=ts;
+if(run){el+=dt;
+if(mode==='on'&&stage===0&&s+150>=Z0){stage=1;stT=el;alert1('الدرون رصد ازدحامًا عند التقاطع',C[0]);alert1('تنبيه السائقين وطلب أولوية العبور',C[1])}
+if(stage===1&&el-stT>2.5){stage=2;alert1('الممر جاهز للإسعاف',C[2])}
+if(disp&&stage<2&&el-disp>3){stage=2;alert1('رجل المرور فتح الممر',C[2])}
+var inZ=s>=Z0&&s<=Z1;var sp=(inZ&&stage<2)?22:60;
+if(mode==='off'&&inZ&&stage===0&&!res.offAlert){res.offAlert=1;alert1('الإسعاف عالق في الازدحام',C[0])}
+s+=sp*dt;
+if(s>=L){s=L;run=false;done=true;res[mode]=el*SCALE;alert1('وصلت سيارة الإسعاف',C[2]);$('status').textContent='انتهت المحاكاة';$('start').textContent='أعد المحاكاة';showRes()}
+}
+render();requestAnimationFrame(tick)}
+function showRes(){var r=$('res');r.style.display='block';$('ron').textContent=res.on?fmt(res.on)+' دقيقة':'شغّلي وضع "مع النظام"';$('roff').textContent=res.off?fmt(res.off)+' دقيقة':'شغّلي وضع "بدون النظام"';$('rsave').textContent=(res.on&&res.off)?'الوقت الموفَّر: '+fmt(res.off-res.on)+' دقيقة':''}
+$('start').onclick=function(){res.offAlert=0;reset();run=true;$('status').textContent='جاري المحاكاة';$('start').textContent='أعد المحاكاة';alert1(mode==='on'?'الدرون انطلق أمام الإسعاف':'الإسعاف انطلق بدون النظام',C[2])};
+$('dispatch').onclick=function(){if(run&&!disp&&stage<2){disp=el;alert1('تم إرسال رجل مرور للتقاطع',C[1])}};
+[].forEach.call($('mode').children,function(b){b.onclick=function(){mode=b.getAttribute('data-m');[].forEach.call($('mode').children,function(x){x.classList.toggle('on',x===b)});run=false;reset();$('start').textContent='ابدأ المحاكاة'}});
+[].forEach.call($('nav').children,function(b){b.onclick=function(){var v=b.getAttribute('data-v');[].forEach.call($('nav').children,function(x){x.classList.toggle('on',x===b)});['ops','amb','trf'].forEach(function(i){$(i).classList.toggle('on',i===v)})}});
+requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
